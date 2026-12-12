@@ -66,13 +66,24 @@ overriding_config/  配置样例（secret.php.example / local.php.example）
 
 ## 当前仓库内容状态
 
-本次初始提交包含：
+已入库：
 - `infra/`：判题守护进程、systemd 单元、Nginx 站点配置；
 - `deploy/`：一键启动/停止脚本、打包与全新机器还原脚本、部署说明；
-- `application/helpers/`、`application/core/`、`application/config/routes.php`：等级助手、基础控制器（CSRF/限流/登录）与路由；
+- 前端入口 `index.php`、MIT 许可证 `ci_license.txt`；
+- `application/helpers/`：等级助手；`application/core/`：基础控制器（CSRF/限流/登录）；
+- `application/config/`：`autoload.php`、`database.php`（占位口令）、`config.php`、`prototype_conf.php`、`routes.php`；
+- `application/libraries/Session/MY_Session.php`：自定义会话封装；
+- `application/models/`：`Images`、`Network`、`Payment`、`Text`；
+- `application/controllers/`：`Background`、`Superadmin`、`Task`；
 - 配置样例与 `.gitignore`。
 
-其余控制器、模型、视图等业务页面源码已在本机做过脱敏快照，待通过 git（配 PAT）或网页上传完整目录时再合入；
+待合入的业务源码（已在本机做过脱敏快照，共 144 文件，打包为 `deploy/dist/fortuna-oj-src.zip`，约 289 KB）：
+- 其余控制器：Main / Community / Admin / Contest / Misc / Users / Group / Customtest；
+- 其余模型：User / Submission / Misc / Contests / Problems；
+- 约 90 个视图模板；`MY_Lang`、`MY_Pagination`、Redis 会话驱动。
+
+> 通道限制：本机到 `github.com:443` 连接被重置、无已保存 git 凭据/PAT；连接器只能按文本文件逐条提交，不支持目录/压缩包整库推送。合入方式：① 提供有 `repo` 权限的 PAT，走 git 把快照字节级一次性推送；② 在已登录 GitHub 的浏览器里上传 `fortuna-oj-src.zip` 解压合入。
+
 仓库不含 CodeIgniter `system/` 框架本体、`third_party/` 编辑器组件、题库评测数据与用户代码。
 
 ## 说明
