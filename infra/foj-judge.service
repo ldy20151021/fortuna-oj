@@ -1,0 +1,25 @@
+[Unit]
+Description=Fortuna OJ Local Judge (Potato Thinking)
+After=network.target mysql.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/foj-judge.py
+Restart=always
+RestartSec=3
+User=ojjudge
+Group=ojjudge
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
