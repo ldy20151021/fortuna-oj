@@ -66,23 +66,27 @@ overriding_config/  配置样例（secret.php.example / local.php.example）
 
 ## 当前仓库内容状态
 
+> 本仓库目前为**分批合入中的骨架**；完整、字节一致的脱敏源码以本机快照包为准（见下）。
+
 已入库：
 - `infra/`：判题守护进程、systemd 单元、Nginx 站点配置；
 - `deploy/`：一键启动/停止脚本、打包与全新机器还原脚本、部署说明；
 - 前端入口 `index.php`、MIT 许可证 `ci_license.txt`；
-- `application/helpers/`：等级助手；`application/core/`：基础控制器（CSRF/限流/登录）；
+- `application/helpers/`：等级助手；`application/core/`：`MY_Controller`；
 - `application/config/`：`autoload.php`、`database.php`（占位口令）、`config.php`、`prototype_conf.php`、`routes.php`；
 - `application/libraries/Session/MY_Session.php`：自定义会话封装；
+- `application/libraries/MY_Pagination.php`、`Session/drivers/MY_Session_redis_driver.php`；
 - `application/models/`：`Images`、`Network`、`Payment`、`Text`；
-- `application/controllers/`：`Background`、`Superadmin`、`Task`；
+- `application/controllers/`：`Background`、`Superadmin`、`Task`、`Group`、`Users`、`Customtest`；
 - 配置样例与 `.gitignore`。
 
-待合入的业务源码（已在本机做过脱敏快照，共 144 文件，打包为 `deploy/dist/fortuna-oj-src.zip`，约 289 KB）：
-- 其余控制器：Main / Community / Admin / Contest / Misc / Users / Group / Customtest；
-- 其余模型：User / Submission / Misc / Contests / Problems；
-- 约 90 个视图模板；`MY_Lang`、`MY_Pagination`、Redis 会话驱动。
+待一次性合入的业务源码（已在本机做过脱敏快照，共 144 文件，打包为 `deploy/dist/fortuna-oj-src.zip`，约 289 KB）：
+- 其余控制器：`Main`、`Community`、`Admin`、`Contest`、`Misc`；
+- 其余模型：`User`、`Submission`、`Misc`、`Contests`、`Problems`；
+- `application/core/MY_Lang.php`；
+- 99 个视图模板；以及路由配置在批量合入时与本地快照对账（当前仓库 `routes.php` 为早期精简版）。
 
-> 通道限制：本机到 `github.com:443` 连接被重置、无已保存 git 凭据/PAT；连接器只能按文本文件逐条提交，不支持目录/压缩包整库推送。合入方式：① 提供有 `repo` 权限的 PAT，走 git 把快照字节级一次性推送；② 在已登录 GitHub 的浏览器里上传 `fortuna-oj-src.zip` 解压合入。
+> 通道限制：本机到 `github.com` / `raw.githubusercontent.com` 当前间歇超时，`api.github.com` 与 `codeload.github.com` 可达；本机无已保存 git 凭据/PAT、无私钥；连接器只能按文本文件逐条提交，不支持目录/压缩包整库推送，逐条转写还会带来缩进/字节漂移。批量合入方式：① 提供有 `repo` 权限的 PAT，走 git 把快照字节级一次性推送；② 在已登录 GitHub 的浏览器里上传 `fortuna-oj-src.zip` 解压合入。合入后应以快照包为基准对账，替换当前仓库中少量经连接器逐条提交的文件。
 
 仓库不含 CodeIgniter `system/` 框架本体、`third_party/` 编辑器组件、题库评测数据与用户代码。
 
