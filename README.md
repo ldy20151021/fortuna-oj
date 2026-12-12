@@ -64,7 +64,17 @@ overriding_config/  配置样例（secret.php.example / local.php.example）
 - 复制 `overriding_config/local.php.example` 为 `local.php`，按本机路径与站点地址修改；
 - 这两个真实配置文件已被 `.gitignore` 排除，不要提交。
 
+## 当前仓库内容状态
+
+本次初始提交包含：
+- `infra/`：判题守护进程、systemd 单元、Nginx 站点配置；
+- `deploy/`：一键启动/停止脚本、打包与全新机器还原脚本、部署说明；
+- `application/helpers/`、`application/core/`、`application/config/routes.php`：等级助手、基础控制器（CSRF/限流/登录）与路由；
+- 配置样例与 `.gitignore`。
+
+其余控制器、模型、视图等业务页面源码已在本机做过脱敏快照，待通过 git（配 PAT）或网页上传完整目录时再合入；
+仓库不含 CodeIgniter `system/` 框架本体、`third_party/` 编辑器组件、题库评测数据与用户代码。
+
 ## 说明
 
-- 仓库不含 CodeIgniter `system/` 框架本体、`third_party/` 富文本/编辑器组件、题库评测数据与用户代码，这些按部署说明另行放置或安装。
-- 本项目基于 CodeIgniter 3 二次开发，框架许可见 `ci_license.txt`。
+- 本项目基于 CodeIgniter 3 二次开发，框架版权见上游 CodeIgniter 许可。
