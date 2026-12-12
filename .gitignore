@@ -1,0 +1,15 @@
+# 敏感配置（本机私有，勿提交）
+overriding_config/secret.php
+overriding_config/local.php
+application/logs/*
+application/cache/*
+application/vendor/
+application/third_party/
+uploads/
+# 题库与评测数据、用户代码（体积大、含私有数据，另行分发）
+fortuna-oj-data/
+deploy/dist/
+*.sql
+*.tar.gz
+*.log
+.DS_Store

@@ -1,0 +1,52 @@
+<?php  if (!isset($assign_to_config) && !isset($db)) exit('No direct script access allowed');
+
+// 复制本文件为 local.php 后按本机路径修改；local.php 已在 .gitignore 中，勿提交。
+
+if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+}
+
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.use_strict_mode', '1');
+$assign_to_config['cookie_secure'] = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off');
+
+$assign_to_config['oj_title']                  = '土豆思维在线评测平台';
+$assign_to_config['oj_name']                   = 'oj';
+$assign_to_config['base_url']                  = 'http://127.0.0.1/';
+$assign_to_config['sess_cookie_name']          = 'foj_ci_session';
+$assign_to_config['cookie_path']               = '/';
+
+$assign_to_config['sess_driver']               = 'files';
+$assign_to_config['sess_save_path']             = '/var/lib/php/sessions';
+$assign_to_config['sess_expiration']            = 86400;
+
+$assign_to_config['data_path']                  = '/var/www/fortuna-oj-data/data/';
+$assign_to_config['code_path']                  = '/var/www/fortuna-oj-data/code/';
+$assign_to_config['solution_path']             = '/var/www/fortuna-oj-data/solution/';
+$assign_to_config['problem_path']               = '/var/www/fortuna-oj-data/problem/';
+
+$assign_to_config['servers']                    = array();
+$assign_to_config['fetch_contest_list']         = false;
+$assign_to_config['show_copyright']             = false;
+$assign_to_config['miitbeian']                  = '';
+$assign_to_config['language']                   = 'chinese';
+$assign_to_config['allow_forum']                = true;
+$assign_to_config['solution_upload_priviledge'] = 'all';
+$assign_to_config['allow_normal_user_public']   = true;
+$assign_to_config['expire_notify_day_num']      = 30;
+
+$assign_to_config['allow_message']              = true;
+$assign_to_config['allow_custom_test']          = true;
+$assign_to_config['allow_add_problem']          = true;
+$assign_to_config['allow_download_first_wrong'] = true;
+$assign_to_config['disable_new_user']           = false;
+$assign_to_config['mail_method']                = false;
+$assign_to_config['admin_email']                = 'admin@localhost';
+$assign_to_config['admin_email_name']           = 'FOJ Admin';
+$assign_to_config['estimate_score']             = true;
+$assign_to_config['enable_payment']             = false;
+$assign_to_config['pay_uid']                    = 'test';
+$assign_to_config['pay_token']                  = 'test';
+$assign_to_config['pay_method']                 = array(1, 2);
+
+$db['default']['database']                      = 'oj';
