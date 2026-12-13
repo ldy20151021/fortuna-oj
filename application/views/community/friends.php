@@ -22,7 +22,7 @@
 		</div>
 		<div style="margin-top:4px">
 			<?php foreach ($groups as $g): ?>
-			<span class="label" style="margin:2px 4px 2px 0"><?=html_escape($g->name)?> <a href="javascript:;" style="color:#fff;text-decoration:none" onclick="friend_group_del(<?=(int)$g->fid?>)">×</a></span>
+			<span class="label" style="margin:2px 4px 2px 0" data-name="<?=html_escape($g->name)?>"><?=html_escape($g->name)?> <a href="javascript:;" style="color:#fff;text-decoration:none" onclick="friend_group_rename(<?=(int)$g->fid?>,this)">✎</a> <a href="javascript:;" style="color:#fff;text-decoration:none" onclick="friend_group_del(<?=(int)$g->fid?>)">×</a></span>
 			<?php endforeach; ?>
 		</div>
 		<?php endif; ?>
@@ -65,6 +65,18 @@ function friend_group_create(){
 function friend_group_del(fid){
 	if (!confirm('确定删除该分组？好友不会被删除，只是移出该分组。')) return;
 	$.post('index.php/community/friend_group_delete/' + fid, {}, function(){ load_page('community/friends'); });
+}
+
+function friend_group_rename(fid, el){
+	var cur = $(el).closest('span.label').attr('data-name') || '';
+	var name = prompt('新分组名称', cur);
+	if (name === null) return;
+	name = name.trim();
+	if (!name){ alert('名称不能为空'); return; }
+	$.post('index.php/community/friend_group_rename/' + fid, {name: name}, function(r){
+		try { var o = JSON.parse(r); if (o && o.ok === 0){ alert(o.msg || '操作失败'); return; } } catch(e) {}
+		load_page('community/friends');
+	});
 }
 
 function friend_group_toggle(fid, member, el){

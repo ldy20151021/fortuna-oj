@@ -390,6 +390,18 @@ class Community extends MY_Controller {
 		echo json_encode(array('ok' => 1));
 	}
 
+	public function friend_group_rename($fid = 0){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid(); $fid = (int)$fid;
+		$grp = $this->db->query('SELECT fid FROM FriendGroup WHERE fid = ? AND owner = ?', array($fid, $me))->row();
+		if (!$grp){ echo json_encode(array('ok' => 0, 'msg' => '分组不存在')); return; }
+		$name = trim((string)$this->input->post('name', TRUE));
+		if ($name === ''){ echo json_encode(array('ok' => 0, 'msg' => '分组名称不能为空')); return; }
+		if (mb_strlen($name) > 32) $name = mb_substr($name, 0, 32);
+		$this->db->query('UPDATE FriendGroup SET name = ? WHERE fid = ?', array($name, $fid));
+		echo json_encode(array('ok' => 1));
+	}
+
 
 	/* ---------------- 全站搜索 ---------------- */
 
