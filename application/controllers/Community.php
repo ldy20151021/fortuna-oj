@@ -332,6 +332,34 @@ class Community extends MY_Controller {
 		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers));
 	}
 
+	/* 关注动态：聚合我关注用户的最近 AC 提交与题解（#210） */
+	public function feed(){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid();
+		$followees = $this->db->query('SELECT followee AS uid FROM Follow WHERE follower = ?', array($me))->result();
+		$ids = array();
+		foreach ($followees as $f) $ids[] = (int)$f->uid;
+		$rows = array();
+		if (!empty($ids)){
+			$in = implode(',', array_fill(0, count($ids), '?'));
+			foreach ($this->db->query(
+				"SELECT s.pid, s.submitTime, p.title, u.uid, u.name, u.solvedCount
+				 FROM Submission s LEFT JOIN ProblemSet p ON p.pid = s.pid LEFT JOIN User u ON u.uid = s.uid
+				 WHERE s.status = 0 AND s.uid IN ($in) ORDER BY s.sid DESC LIMIT 30", $ids)->result() as $r)
+				$rows[] = (object)array('kind' => 'ac', 'time' => $r->submitTime, 'uid' => (int)$r->uid,
+					'uname' => $r->name, 'pid' => (int)$r->pid, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => 0);
+			foreach ($this->db->query(
+				"SELECT b.idPost, b.pid, b.title, b.postTime, u.uid, u.name, u.solvedCount
+				 FROM Board b LEFT JOIN User u ON u.uid = b.uid
+				 WHERE b.pid > 0 AND b.replyTo = 0 AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 20", $ids)->result() as $r)
+				$rows[] = (object)array('kind' => 'solution', 'time' => $r->postTime, 'uid' => (int)$r->uid,
+					'uname' => $r->name, 'pid' => (int)$r->pid, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
+			usort($rows, function($a, $b){ return strtotime($b->time) - strtotime($a->time); });
+			$rows = array_slice($rows, 0, 30);
+		}
+		$this->load->view('community/feed', array('rows' => $rows, 'total' => count($rows), 'followed' => count($ids)));
+	}
+
 	/* ---------------- 好友分组（#207） ---------------- */
 
 	public function friend_groups(){

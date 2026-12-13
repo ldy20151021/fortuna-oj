@@ -1,6 +1,6 @@
 <div class="row-fluid"><div class="span12">
 	<div class="well" style="padding:10px 14px">
-		<h4 style="margin:0">我的好友 <span class="muted" style="font-size:12px">共 <?= (int)$total ?> 位</span></h4>
+		<h4 style="margin:0">我的好友 <span class="muted" style="font-size:12px">共 <?= (int)$total ?> 位</span> <a class="btn btn-mini" style="margin-left:8px" href="#community/feed" onclick="return load_page('community/feed')">关注动态</a></h4>
 		<p class="muted" style="margin:6px 0 0">双向互相关注的用户会出现在这里；单向关注不会列入。</p>
 	</div>
 

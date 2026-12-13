@@ -203,7 +203,7 @@ function oj_toggle_theme(){
 			else if (hash.indexOf('community/forum') != -1) $('#nav_forum').addClass('active');
 			else if (hash.indexOf('community/chat') != -1) $('#nav_chat').addClass('active');
 			else if (hash.indexOf('community/solutions') != -1) $('#nav_solution').addClass('active');
-			else if (hash.indexOf('community/profile') != -1 || hash.indexOf('community/friends') != -1) $('#nav_profile').addClass('active');
+			else if (hash.indexOf('community/profile') != -1 || hash.indexOf('community/friends') != -1 || hash.indexOf('community/feed') != -1) $('#nav_profile').addClass('active');
 					else if (hash.indexOf('community/messages') != -1) $('#nav_message').addClass('active');
 			else if (hash.indexOf('main/customtest') != -1) $('#nav_custom_test').addClass('active');
 			else if (hash.indexOf('main/home') != -1) $('#nav_home').addClass('active');
