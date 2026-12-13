@@ -38,6 +38,13 @@
 			</li>
 		<?php endforeach; ?>
 		</ul>
+		<?php if ($pages > 1): ?>
+		<div style="margin-top:10px;text-align:center">
+			<?php if ($page > 1): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page-1?>" onclick="return load_page('community/feed/<?=(int)$page-1?>')">上一页</a><?php endif; ?>
+			<span class="muted" style="margin:0 8px">第 <?=(int)$page?> / <?=(int)$pages?> 页</span>
+			<?php if ($page < $pages): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page+1?>" onclick="return load_page('community/feed/<?=(int)$page+1?>')">下一页</a><?php endif; ?>
+		</div>
+		<?php endif; ?>
 	<?php endif; ?>
 	</div>
 </div></div>

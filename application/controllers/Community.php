@@ -332,10 +332,12 @@ class Community extends MY_Controller {
 		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers));
 	}
 
-	/* 关注动态：聚合我关注用户的最近 AC 提交与题解（#210） */
-	public function feed(){
+	/* 关注动态：聚合我关注用户的最近 AC 提交、题解与讨论帖（#210/#211/#212） */
+	public function feed($page = 1){
 		if (!$this->_need_login()) return;
 		$me = (int)$this->_uid();
+		$page = max(1, (int)$page);
+		$per = 20;
 		$followees = $this->db->query('SELECT followee AS uid FROM Follow WHERE follower = ?', array($me))->result();
 		$ids = array();
 		foreach ($followees as $f) $ids[] = (int)$f->uid;
@@ -345,25 +347,28 @@ class Community extends MY_Controller {
 			foreach ($this->db->query(
 				"SELECT s.pid, s.submitTime, p.title, u.uid, u.name, u.solvedCount
 				 FROM Submission s LEFT JOIN ProblemSet p ON p.pid = s.pid LEFT JOIN User u ON u.uid = s.uid
-				 WHERE s.status = 0 AND s.uid IN ($in) ORDER BY s.sid DESC LIMIT 30", $ids)->result() as $r)
+				 WHERE s.status = 0 AND s.uid IN ($in) ORDER BY s.sid DESC LIMIT 50", $ids)->result() as $r)
 				$rows[] = (object)array('kind' => 'ac', 'time' => $r->submitTime, 'uid' => (int)$r->uid,
 					'uname' => $r->name, 'pid' => (int)$r->pid, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => 0);
 			foreach ($this->db->query(
 				"SELECT b.idPost, b.pid, b.title, b.postTime, u.uid, u.name, u.solvedCount
 				 FROM Board b LEFT JOIN User u ON u.uid = b.uid
-				 WHERE b.pid > 0 AND b.replyTo = 0 AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 20", $ids)->result() as $r)
+				 WHERE b.pid > 0 AND b.replyTo = 0 AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 30", $ids)->result() as $r)
 				$rows[] = (object)array('kind' => 'solution', 'time' => $r->postTime, 'uid' => (int)$r->uid,
 					'uname' => $r->name, 'pid' => (int)$r->pid, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
 			foreach ($this->db->query(
 				"SELECT b.idPost, b.title, b.postTime, u.uid, u.name, u.solvedCount
 				 FROM Board b LEFT JOIN User u ON u.uid = b.uid
-				 WHERE b.replyTo = 0 AND (b.pid IS NULL OR b.pid = 0) AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 15", $ids)->result() as $r)
+				 WHERE b.replyTo = 0 AND (b.pid IS NULL OR b.pid = 0) AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 30", $ids)->result() as $r)
 				$rows[] = (object)array('kind' => 'topic', 'time' => $r->postTime, 'uid' => (int)$r->uid,
 					'uname' => $r->name, 'pid' => 0, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
 			usort($rows, function($a, $b){ return strtotime($b->time) - strtotime($a->time); });
-			$rows = array_slice($rows, 0, 30);
 		}
-		$this->load->view('community/feed', array('rows' => $rows, 'total' => count($rows), 'followed' => count($ids)));
+		$total = count($rows);
+		$pages = max(1, (int)ceil($total / $per));
+		if ($page > $pages) $page = $pages;
+		$rows = array_slice($rows, ($page - 1) * $per, $per);
+		$this->load->view('community/feed', array('rows' => $rows, 'total' => $total, 'followed' => count($ids), 'page' => $page, 'per' => $per, 'pages' => $pages));
 	}
 
 	/* ---------------- 好友分组（#207） ---------------- */
