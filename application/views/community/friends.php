@@ -33,11 +33,15 @@
 	<?php if (empty($rows)): ?>
 		<span class="muted">还没有互相关注的好友。去<a href="#main/ranklist" onclick="return load_page('main/ranklist')">排行榜</a>或<a href="#community/forum" onclick="return load_page('community/forum')">讨论区</a>认识其他同学。</span>
 	<?php else: ?>
+		<div style="margin-bottom:8px">
+			<input id="oj_friend_q" class="input-medium" placeholder="搜索姓名或签名" oninput="friend_search(this)" />
+			<span class="muted" style="font-size:12px;margin-left:6px" id="oj_friend_qhint"></span>
+		</div>
 		<table class="table table-condensed table-striped" style="margin:0">
 			<thead><tr><th>用户</th><th>等级</th><th>通过题数</th><th>签名</th><th>分组</th><th style="width:70px">私信</th></tr></thead>
 			<tbody>
 			<?php foreach ($rows as $r): $__lv = oj_level((int)$r->solvedCount); $__gids = implode(',', array_map('intval', (array)$r->group_ids)); ?>
-			<tr class="friend-row" data-groups="<?= $__gids ?>">
+			<tr class="friend-row" data-groups="<?= $__gids ?>" data-name="<?=html_escape($r->name)?>" data-desc="<?=html_escape((string)$r->description)?>">
 				<td><span class="oj-online-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:<?=!empty($r->online)?'#2f9f6f':'#bbb'?>;margin-right:5px" title="<?=!empty($r->online)?'近 10 分钟内活跃':'离线'?>"></span><a href="#community/profile/<?=(int)$r->uid?>" onclick="return load_page('community/profile/<?=(int)$r->uid?>')"><?=html_escape($r->name)?></a></td>
 				<td><span class="label" style="background:<?=$__lv['color']?>">Lv.<?=$__lv['lv']?> <?=$__lv['name']?></span></td>
 				<td><?=(int)$r->solvedCount?></td>
@@ -100,5 +104,17 @@ function friend_filter(el){
 		var has = ($(this).attr('data-groups') || '').split(',').indexOf(String(gid)) >= 0;
 		$(this).toggle(has);
 	});
+}
+
+function friend_search(el){
+	var q = ($(el).val() || '').trim().toLowerCase();
+	var shown = 0;
+	$('tr.friend-row').each(function(){
+		var hay = (($(this).attr('data-name') || '') + ' ' + ($(this).attr('data-desc') || '')).toLowerCase();
+		var ok = q === '' || hay.indexOf(q) >= 0;
+		$(this).toggle(ok);
+		if (ok) shown++;
+	});
+	$('#oj_friend_qhint').text(q === '' ? '' : ('匹配 ' + shown + ' 位'));
 }
 </script>
