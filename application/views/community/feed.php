@@ -6,15 +6,21 @@
 
 	<?php $__type = isset($type) ? $type : ''; ?>
 	<?php $__range = isset($range) ? $range : ''; ?>
+	<?php $__uid = isset($author_uid) ? (int)$author_uid : 0; ?>
+	<?php $__uname = isset($author_name) ? (string)$author_name : ''; ?>
+	<?php $__q = $__uid > 0 ? '?uid=' . $__uid : ''; ?>
 	<div style="margin:0 0 6px">
 	<?php foreach (array(''=>'全部','ac'=>'AC','solution'=>'题解','topic'=>'讨论','contest'=>'比赛') as $__tk => $__tl): ?>
-		<a class="btn btn-mini <?= $__type === $__tk ? 'btn-primary' : '' ?>" href="#community/feed/1/<?=$__tk?>/<?=$__range?>" onclick="return load_page('community/feed/1/<?=$__tk?>/<?=$__range?>')"><?=$__tl?></a>
+		<a class="btn btn-mini <?= $__type === $__tk ? 'btn-primary' : '' ?>" href="#community/feed/1/<?=$__tk?>/<?=$__range?><?=$__q?>" onclick="return load_page('community/feed/1/<?=$__tk?>/<?=$__range?><?=$__q?>')"><?=$__tl?></a>
 	<?php endforeach; ?>
 	</div>
-	<div style="margin:0 0 10px">
+	<div style="margin:0 0 6px">
 	<?php foreach (array(''=>'不限时间','7'=>'近 7 天','30'=>'近 30 天') as $__rk => $__rl): ?>
-		<a class="btn btn-mini <?= $__range === $__rk ? 'btn-primary' : '' ?>" href="#community/feed/1/<?=$__type?>/<?=$__rk?>" onclick="return load_page('community/feed/1/<?=$__type?>/<?=$__rk?>')"><?=$__rl?></a>
+		<a class="btn btn-mini <?= $__range === $__rk ? 'btn-primary' : '' ?>" href="#community/feed/1/<?=$__type?>/<?=$__rk?><?=$__q?>" onclick="return load_page('community/feed/1/<?=$__type?>/<?=$__rk?><?=$__q?>')"><?=$__rl?></a>
 	<?php endforeach; ?>
+	<?php if ($__uid > 0): ?>
+		<a class="btn btn-mini btn-primary" style="margin-left:6px" href="#community/feed/1/<?=$__type?>/<?=$__range?>" onclick="return load_page('community/feed/1/<?=$__type?>/<?=$__range?>')">作者：<?=html_escape($__uname)?> ✕</a>
+	<?php endif; ?>
 	</div>
 
 	<div class="well" style="padding:10px 14px">
@@ -57,15 +63,18 @@
 						<span class="muted">（通过 <?= (int)$f->extra ?> 题）</span>
 					<?php endif; ?>
 				<?php endif; ?>
+				<?php if ((int)$f->uid > 0 && $__uid !== (int)$f->uid): ?>
+				<a class="muted" style="margin-left:6px;font-size:12px" href="#community/feed/1/<?=$__type?>/<?=$__range?>?uid=<?=(int)$f->uid?>" onclick="return load_page('community/feed/1/<?=$__type?>/<?=$__range?>?uid=<?=(int)$f->uid?>')">只看TA</a>
+				<?php endif; ?>
 				<span class="muted" style="float:right;font-size:12px"><?=html_escape($f->time)?></span>
 			</li>
 		<?php endforeach; ?>
 		</ul>
 		<?php if ($pages > 1): ?>
 		<div style="margin-top:10px;text-align:center">
-			<?php if ($page > 1): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page-1?>/<?=$__type?>/<?=$__range?>" onclick="return load_page('community/feed/<?=(int)$page-1?>/<?=$__type?>/<?=$__range?>')">上一页</a><?php endif; ?>
+			<?php if ($page > 1): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page-1?>/<?=$__type?>/<?=$__range?><?=$__q?>" onclick="return load_page('community/feed/<?=(int)$page-1?>/<?=$__type?>/<?=$__range?><?=$__q?>')">上一页</a><?php endif; ?>
 			<span class="muted" style="margin:0 8px">第 <?=(int)$page?> / <?=(int)$pages?> 页</span>
-			<?php if ($page < $pages): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page+1?>/<?=$__type?>/<?=$__range?>" onclick="return load_page('community/feed/<?=(int)$page+1?>/<?=$__type?>/<?=$__range?>')">下一页</a><?php endif; ?>
+			<?php if ($page < $pages): ?><a class="btn btn-mini" href="#community/feed/<?=(int)$page+1?>/<?=$__type?>/<?=$__range?><?=$__q?>" onclick="return load_page('community/feed/<?=(int)$page+1?>/<?=$__type?>/<?=$__range?><?=$__q?>')">下一页</a><?php endif; ?>
 		</div>
 		<?php endif; ?>
 	<?php endif; ?>

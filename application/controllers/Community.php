@@ -339,7 +339,7 @@ class Community extends MY_Controller {
 		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers, 'active_gid' => $gid));
 	}
 
-	/* 关注动态：聚合我关注用户的最近 AC 提交、题解、讨论帖与比赛事件（#210/#211/#212/#215/#216/#217） */
+	/* 关注动态：聚合我关注用户的最近 AC 提交、题解、讨论帖与比赛事件（#210/#211/#212/#215/#216/#217/#219） */
 	public function feed($page = 1, $type = '', $range = ''){
 		if (!$this->_need_login()) return;
 		$me = (int)$this->_uid();
@@ -349,6 +349,7 @@ class Community extends MY_Controller {
 		$type = in_array($type, $__typeAllowed, true) ? $type : '';
 		$__rangeAllowed = array('', '7', '30');
 		$range = in_array($range, $__rangeAllowed, true) ? $range : '';
+		$uid = max(0, (int)$this->input->get('uid', TRUE));
 		$followees = $this->db->query('SELECT followee AS uid FROM Follow WHERE follower = ?', array($me))->result();
 		$ids = array();
 		foreach ($followees as $f) $ids[] = (int)$f->uid;
@@ -397,10 +398,19 @@ class Community extends MY_Controller {
 			$rows = array_values(array_filter($rows, function($r) use ($type){ return $r->kind === $type; }));
 			$total = count($rows);
 		}
+		if ($uid > 0){
+			$rows = array_values(array_filter($rows, function($r) use ($uid){ return (int)$r->uid === $uid; }));
+			$total = count($rows);
+		}
 		$pages = max(1, (int)ceil($total / $per));
 		if ($page > $pages) $page = $pages;
 		$rows = array_slice($rows, ($page - 1) * $per, $per);
-		$this->load->view('community/feed', array('rows' => $rows, 'total' => $total, 'followed' => count($ids), 'page' => $page, 'per' => $per, 'pages' => $pages, 'type' => $type, 'range' => $range));
+		$authorName = '';
+		if ($uid > 0){
+			$__au = $this->db->query('SELECT name FROM User WHERE uid = ?', array($uid))->row();
+			$authorName = $__au ? (string)$__au->name : ('uid' . $uid);
+		}
+		$this->load->view('community/feed', array('rows' => $rows, 'total' => $total, 'followed' => count($ids), 'page' => $page, 'per' => $per, 'pages' => $pages, 'type' => $type, 'range' => $range, 'author_uid' => $uid, 'author_name' => $authorName));
 	}
 
 	/* ---------------- 好友分组（#207） ---------------- */
