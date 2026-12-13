@@ -9,7 +9,7 @@
 		<span class="muted">还没有互相关注的好友。去<a href="#main/ranklist" onclick="return load_page('main/ranklist')">排行榜</a>或<a href="#community/forum" onclick="return load_page('community/forum')">讨论区</a>认识其他同学。</span>
 	<?php else: ?>
 		<table class="table table-condensed table-striped" style="margin:0">
-			<thead><tr><th>用户</th><th>等级</th><th>通过题数</th><th>签名</th></tr></thead>
+			<thead><tr><th>用户</th><th>等级</th><th>通过题数</th><th>签名</th><th style="width:70px">私信</th></tr></thead>
 			<tbody>
 			<?php foreach ($rows as $r): $__lv = oj_level((int)$r->solvedCount); ?>
 			<tr>
@@ -17,6 +17,7 @@
 				<td><span class="label" style="background:<?=$__lv['color']?>">Lv.<?=$__lv['lv']?> <?=$__lv['name']?></span></td>
 				<td><?=(int)$r->solvedCount?></td>
 				<td class="muted"><?=!empty($r->description) ? html_escape(mb_substr((string)$r->description, 0, 40)) : '<span class="muted">—</span>'?></td>
+				<td><a class="btn btn-mini" href="#community/messages?with=<?=(int)$r->uid?>" onclick="return load_page('community/messages?with=<?=(int)$r->uid?>')">私信</a></td>
 			</tr>
 			<?php endforeach; ?>
 			</tbody>

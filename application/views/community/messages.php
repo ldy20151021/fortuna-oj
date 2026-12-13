@@ -53,6 +53,7 @@ function msg_search(){
 		</div>
 		<button class="btn btn-primary" onclick="message_send()">发送</button>
 		<span id="msg_msg" class="muted" style="margin-left:8px"></span>
+		<?php if (!empty($with)): ?><script>$(function(){ var __wt=<?=json_encode((string)$with_name, JSON_HEX_TAG|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_HEX_APOS)?>; if(__wt) $('#msg_to').val(__wt); });</script><?php endif; ?>
 	</div>
 
 	<?php if (!empty($with)): ?>
