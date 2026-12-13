@@ -20,6 +20,18 @@
 - 双击 **`一键停止OJ.bat`**：停止上述服务。
 - 四个服务已设置为 WSL 开机自启（systemd），正常情况下开机后站点可直接访问。
 
+## C++ 一键程序（Dev-C++ 可直接编译）
+
+`cpp/` 下提供三个单文件 C++ 源码，作用与上面的 bat 一一对应：
+
+| 源码 | 编译产物 | 对应 |
+|---|---|---|
+| `cpp/foj_install.cpp` | `foj_install.exe` | 一键安装（调用 `install.sh`） |
+| `cpp/foj_start.cpp` | `foj_start.exe` | 一键启动并打开浏览器 |
+| `cpp/foj_stop.cpp` | `foj_stop.exe` | 一键停止 |
+
+Dev-C++ 新建 Console 项目加入对应 `.cpp` 直接编译即可；命令行 `g++ -O2 -o foj_start.exe foj_start.cpp`。详见 `cpp/README-CPP.md`。C++ 程序是 Windows 前端启动器，经 `wsl` 调用 WSL 内脚本完成实际安装。
+
 ## 打包当前实例（在 WSL 里执行）
 在 WSL 终端运行：
 ```bash
