@@ -33,6 +33,7 @@
 						<?php if (!empty($user->School)): ?>学校：<?=html_escape($user->School)?> · <?php endif; ?>
 						<?php if (!empty($user->registrationTime)): ?>注册于 <?=html_escape($user->registrationTime)?><?php endif; ?>
 					</p>
+					<p class="muted" style="margin:4px 0 0;font-size:12px">关注 <?= (int)$followee_total ?> · 粉丝 <?= (int)$follower_total ?></p>
 					<?php if (!empty($user->description)): ?>
 					<p style="margin:6px 0 0"><?=nl2br(html_escape($user->description))?></p>
 					<?php elseif (!empty($is_self)): ?>
@@ -49,6 +50,9 @@
 				<div class="span3" style="text-align:right">
 					<?php if (!empty($is_self)): ?><button class="btn btn-mini" onclick="prof_edit_sig()">编辑签名</button><?php endif; ?>
 					<a class="btn btn-mini" href="#community/messages" onclick="return load_page('community/messages')">站内信<?= $unread > 0 ? ' <span class="badge badge-important">'.$unread.'</span>' : ''?></a>
+					<?php if (!$is_self && (int)$me > 0): ?>
+					<button class="btn btn-mini <?= !empty($is_following) ? 'btn-primary' : '' ?>" id="oj_follow_btn" onclick="follow_toggle(<?=(int)$user->uid?>)"><?= !empty($is_following) ? '已关注' : '关注' ?></button>
+					<?php endif; ?>
 					<?php if ($is_admin): ?><a class="btn btn-mini" href="#admin/problemset" onclick="return load_page('admin/problemset')">题目管理</a><?php endif; ?>
 				</div>
 			</div>
@@ -89,6 +93,24 @@
 				<?php foreach ($visitors as $v): ?>
 					<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$v->visitor?>" onclick="return load_page('community/profile/<?=$v->visitor?>')" title="<?=html_escape($v->visitTime)?>"><?=html_escape($v->name)?></a><?php $__lv=oj_level((int)(isset($v->solvedCount)?$v->solvedCount:0)); ?><span class="label" style="background:<?=$__lv['color']?>;font-size:10px;margin-left:3px">Lv.<?=$__lv['lv']?></span><span class="muted oj-visitor-time" style="font-size:10px"> <?=substr((string)$v->visitTime, 5, 5)?></span>
 				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
+			<?php if (!empty($followees) || !empty($followers)): ?>
+			<div style="margin-top:8px;text-align:center">
+				<?php if (!empty($followees)): ?>
+				<span class="muted" style="font-size:12px">关注（共 <?= (int)$followee_total ?>）：</span>
+				<?php foreach ($followees as $f): ?>
+					<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a>
+				<?php endforeach; ?>
+				<?php endif; ?>
+				<?php if (!empty($followers)): ?>
+				<div style="margin-top:4px">
+					<span class="muted" style="font-size:12px">粉丝（共 <?= (int)$follower_total ?>）：</span>
+					<?php foreach ($followers as $f): ?>
+						<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a>
+					<?php endforeach; ?>
+				</div>
+				<?php endif; ?>
 			</div>
 			<?php endif; ?>
 		</div>
@@ -528,5 +550,10 @@ function prof_upload_avatar(){
 }
 function prof_reset_avatar(){
 	$.post('index.php/community/reset_avatar', {}, function(r){ load_page('community/profile'); }, 'json');
+}
+function follow_toggle(uid){
+	$.post('index.php/community/follow/' + uid, {}, function(r){
+		if (r && r.ok){ refresh_page(); } else alert((r && r.msg) || '操作失败');
+	}, 'json').fail(function(){ alert('操作失败，请重新登录'); });
 }
 </script>

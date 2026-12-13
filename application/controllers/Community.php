@@ -214,6 +214,18 @@ class Community extends MY_Controller {
 			 WHERE v.uid = ? ORDER BY v.visitTime DESC LIMIT 8', array($uid))->result();
 		$visitorTotal = (int)$this->db->query('SELECT COUNT(*) AS c FROM ProfileVisit WHERE uid = ?', array($uid))->row()->c;
 
+		$is_following = false;
+		if ($__me > 0 && $__me !== $uid)
+			$is_following = (bool)$this->db->query('SELECT 1 FROM Follow WHERE follower = ? AND followee = ?', array($__me, $uid))->row();
+		$followees = $this->db->query(
+			'SELECT f.followee AS uid, u.name, u.solvedCount FROM Follow f LEFT JOIN User u ON u.uid = f.followee
+			 WHERE f.follower = ? ORDER BY f.createTime DESC LIMIT 30', array($uid))->result();
+		$followers = $this->db->query(
+			'SELECT f.follower AS uid, u.name, u.solvedCount FROM Follow f LEFT JOIN User u ON u.uid = f.follower
+			 WHERE f.followee = ? ORDER BY f.createTime DESC LIMIT 30', array($uid))->result();
+		$followeeTotal = (int)$this->db->query('SELECT COUNT(*) AS c FROM Follow WHERE follower = ?', array($uid))->row()->c;
+		$followerTotal = (int)$this->db->query('SELECT COUNT(*) AS c FROM Follow WHERE followee = ?', array($uid))->row()->c;
+
 		$likedPosts = $this->db->query(
 			'SELECT b.idPost, b.title, b.postTime FROM BoardLike l JOIN Board b ON b.idPost = l.idPost
 			 WHERE l.uid = ? ORDER BY b.idPost DESC LIMIT 6', array($uid))->result();
@@ -256,7 +268,28 @@ class Community extends MY_Controller {
 			'groups' => $__groups,
 			'my_watches' => $__myWatches,
 			'liked_posts' => $likedPosts, 'my_subs' => $mySubs, 'liked_sols' => $likedSols, 'combat' => $combat,
+			'is_following' => $is_following, 'followees' => $followees, 'followers' => $followers,
+			'followee_total' => $followeeTotal, 'follower_total' => $followerTotal, 'me' => $__me,
 		));
+	}
+
+	public function follow($followee = 0)
+	{
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid();
+		$followee = (int)$followee;
+		if ($followee <= 0 || $followee === $me){ echo json_encode(array('ok' => 0, 'msg' => '参数错误')); return; }
+		$exists = $this->db->query('SELECT uid FROM User WHERE uid = ?', array($followee))->row();
+		if (!$exists){ echo json_encode(array('ok' => 0, 'msg' => '用户不存在')); return; }
+		$row = $this->db->query('SELECT 1 FROM Follow WHERE follower = ? AND followee = ?', array($me, $followee))->row();
+		if ($row){
+			$this->db->query('DELETE FROM Follow WHERE follower = ? AND followee = ?', array($me, $followee));
+			$following = false;
+		} else {
+			$this->db->query('INSERT INTO Follow (follower, followee, createTime) VALUES (?, ?, NOW())', array($me, $followee));
+			$following = true;
+		}
+		echo json_encode(array('ok' => 1, 'following' => $following));
 	}
 
 
