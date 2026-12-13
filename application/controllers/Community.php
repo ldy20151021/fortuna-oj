@@ -314,7 +314,22 @@ class Community extends MY_Controller {
 			 JOIN User u ON u.uid = f1.followee
 			 WHERE f1.follower = ?
 			 ORDER BY u.solvedCount DESC, u.uid ASC LIMIT 100', array($me))->result();
-		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows)));
+
+		$groups = $this->db->query('SELECT fid, name FROM FriendGroup WHERE owner = ? ORDER BY fid ASC', array($me))->result();
+		$groupMembers = array();
+		foreach ($groups as $__g){
+			$groupMembers[(int)$__g->fid] = array();
+			foreach ($this->db->query('SELECT member FROM FriendGroupMember WHERE fid = ?', array((int)$__g->fid))->result() as $__m)
+				$groupMembers[(int)$__g->fid][] = (int)$__m->member;
+		}
+		$friendGroups = array();
+		foreach ($groupMembers as $__fid => $__ms){
+			foreach ($__ms as $__u) $friendGroups[(int)$__u][] = (int)$__fid;
+		}
+		foreach ($rows as $__r)
+			$__r->group_ids = isset($friendGroups[(int)$__r->uid]) ? $friendGroups[(int)$__r->uid] : array();
+
+		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers));
 	}
 
 	/* ---------------- 好友分组（#207） ---------------- */
