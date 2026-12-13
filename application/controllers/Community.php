@@ -354,6 +354,12 @@ class Community extends MY_Controller {
 				 WHERE b.pid > 0 AND b.replyTo = 0 AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 20", $ids)->result() as $r)
 				$rows[] = (object)array('kind' => 'solution', 'time' => $r->postTime, 'uid' => (int)$r->uid,
 					'uname' => $r->name, 'pid' => (int)$r->pid, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
+			foreach ($this->db->query(
+				"SELECT b.idPost, b.title, b.postTime, u.uid, u.name, u.solvedCount
+				 FROM Board b LEFT JOIN User u ON u.uid = b.uid
+				 WHERE b.replyTo = 0 AND (b.pid IS NULL OR b.pid = 0) AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 15", $ids)->result() as $r)
+				$rows[] = (object)array('kind' => 'topic', 'time' => $r->postTime, 'uid' => (int)$r->uid,
+					'uname' => $r->name, 'pid' => 0, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
 			usort($rows, function($a, $b){ return strtotime($b->time) - strtotime($a->time); });
 			$rows = array_slice($rows, 0, 30);
 		}

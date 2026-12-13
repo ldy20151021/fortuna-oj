@@ -1,12 +1,12 @@
 <div class="row-fluid"><div class="span12">
 	<div class="well" style="padding:10px 14px">
 		<h4 style="margin:0">关注动态 <span class="muted" style="font-size:12px">共 <?= (int)$total ?> 条 · 关注 <?= (int)$followed ?> 人</span></h4>
-		<p class="muted" style="margin:6px 0 0">这里汇总你关注的同学最近的通过提交和题解。</p>
+		<p class="muted" style="margin:6px 0 0">这里汇总你关注的同学最近的通过提交、题解和讨论帖。</p>
 	</div>
 
 	<div class="well" style="padding:10px 14px">
 	<?php if (empty($rows)): ?>
-		<span class="muted"><?= (int)$followed === 0 ? '你还没有关注任何人。去<a href="#main/ranklist" onclick="return load_page(\'main/ranklist\')">排行榜</a>或<a href="#community/forum" onclick="return load_page(\'community/forum\')">讨论区</a>关注同学。' : '你关注的同学最近还没有新的通过提交或题解。' ?></span>
+		<span class="muted"><?= (int)$followed === 0 ? '你还没有关注任何人。去<a href="#main/ranklist" onclick="return load_page(\'main/ranklist\')">排行榜</a>或<a href="#community/forum" onclick="return load_page(\'community/forum\')">讨论区</a>关注同学。' : '你关注的同学最近还没有新的动态。' ?></span>
 	<?php else: ?>
 		<ul class="unstyled" style="margin:0;font-size:13px">
 		<?php foreach ($rows as $f): $__lv = oj_level((int)(isset($f->solved) ? $f->solved : 0)); ?>
@@ -18,7 +18,7 @@
 					<span class="label" style="background:<?=$__lv['color']?>;font-size:10px;margin-left:3px">Lv.<?=$__lv['lv']?></span>
 					<?php else: ?>某同学<?php endif; ?>
 					通过了 <a href="#main/show/<?=(int)$f->pid?>" onclick="return load_page('main/show/<?=(int)$f->pid?>')"><?=(int)$f->pid?>. <?=html_escape($f->title)?></a>
-				<?php else: ?>
+				<?php elseif ($f->kind == 'solution'): ?>
 					<span class="label label-info">题解</span>
 					<?php if ((int)$f->uid > 0): ?>
 					<a href="#community/profile/<?=(int)$f->uid?>" onclick="return load_page('community/profile/<?=(int)$f->uid?>')"><?=html_escape($f->uname ? $f->uname : ('uid'.$f->uid))?></a>
@@ -26,6 +26,13 @@
 					<?php endif; ?>
 					为 <a href="#main/show/<?=(int)$f->pid?>" onclick="return load_page('main/show/<?=(int)$f->pid?>')"><?=html_escape($f->title)?></a> 写了题解
 					<a class="muted" href="#community/thread/<?=(int)$f->idPost?>" onclick="return load_page('community/thread/<?=(int)$f->idPost?>')">查看</a>
+				<?php elseif ($f->kind == 'topic'): ?>
+					<span class="label">讨论</span>
+					<?php if ((int)$f->uid > 0): ?>
+					<a href="#community/profile/<?=(int)$f->uid?>" onclick="return load_page('community/profile/<?=(int)$f->uid?>')"><?=html_escape($f->uname ? $f->uname : ('uid'.$f->uid))?></a>
+					<span class="label" style="background:<?=$__lv['color']?>;font-size:10px;margin-left:3px">Lv.<?=$__lv['lv']?></span>
+					<?php endif; ?>
+					发表了 <a href="#community/thread/<?=(int)$f->idPost?>" onclick="return load_page('community/thread/<?=(int)$f->idPost?>')"><?=html_escape($f->title)?></a>
 				<?php endif; ?>
 				<span class="muted" style="float:right;font-size:12px"><?=html_escape($f->time)?></span>
 			</li>
