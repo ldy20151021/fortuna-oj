@@ -217,6 +217,9 @@ class Community extends MY_Controller {
 		$is_following = false;
 		if ($__me > 0 && $__me !== $uid)
 			$is_following = (bool)$this->db->query('SELECT 1 FROM Follow WHERE follower = ? AND followee = ?', array($__me, $uid))->row();
+		$is_friend = false;
+		if ($is_following)
+			$is_friend = (bool)$this->db->query('SELECT 1 FROM Follow WHERE follower = ? AND followee = ?', array($uid, $__me))->row();
 		$followees = $this->db->query(
 			'SELECT f.followee AS uid, u.name, u.solvedCount FROM Follow f LEFT JOIN User u ON u.uid = f.followee
 			 WHERE f.follower = ? ORDER BY f.createTime DESC LIMIT 30', array($uid))->result();
@@ -268,7 +271,7 @@ class Community extends MY_Controller {
 			'groups' => $__groups,
 			'my_watches' => $__myWatches,
 			'liked_posts' => $likedPosts, 'my_subs' => $mySubs, 'liked_sols' => $likedSols, 'combat' => $combat,
-			'is_following' => $is_following, 'followees' => $followees, 'followers' => $followers,
+			'is_following' => $is_following, 'is_friend' => $is_friend, 'followees' => $followees, 'followers' => $followers,
 			'followee_total' => $followeeTotal, 'follower_total' => $followerTotal, 'me' => $__me,
 		));
 	}

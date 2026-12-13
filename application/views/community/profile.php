@@ -52,6 +52,7 @@
 					<a class="btn btn-mini" href="#community/messages" onclick="return load_page('community/messages')">站内信<?= $unread > 0 ? ' <span class="badge badge-important">'.$unread.'</span>' : ''?></a>
 					<?php if (!$is_self && (int)$me > 0): ?>
 					<button class="btn btn-mini <?= !empty($is_following) ? 'btn-primary' : '' ?>" id="oj_follow_btn" onclick="follow_toggle(<?=(int)$user->uid?>)"><?= !empty($is_following) ? '已关注' : '关注' ?></button>
+					<?php if (!empty($is_friend)): ?><span class="label label-success" style="margin-left:4px">互为好友</span><?php endif; ?>
 					<?php endif; ?>
 					<?php if ($is_admin): ?><a class="btn btn-mini" href="#admin/problemset" onclick="return load_page('admin/problemset')">题目管理</a><?php endif; ?>
 				</div>
