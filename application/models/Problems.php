@@ -284,6 +284,13 @@ class Problems extends CI_Model{
 		if ($pids=='()') return NULL;
 		return $this->db->query("SELECT pid, starred, note, list_name FROM Bookmark WHERE uid=? AND pid in $pids", array($uid))->result();
 	}
+
+	function load_list_names($uid)
+	{
+		$uid = (int)$uid;
+		if ($uid <= 0) return array();
+		return $this->db->query("SELECT DISTINCT list_name FROM Bookmark WHERE uid=? AND list_name<>'' ORDER BY list_name", array($uid))->result_array();
+	}
 	
 	function load_problem($pid){ // may throw
 		$result = $this->db->query("SELECT * from ProblemSet WHERE pid=?", array($pid));

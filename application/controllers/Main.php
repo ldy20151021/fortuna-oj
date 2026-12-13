@@ -408,6 +408,12 @@ class Main extends MY_Controller {
 		
 		$status_result=$this->problems->load_status($uid,$pids);
 		$bookmark_result=$this->problems->load_bookmark($uid,$pids);
+
+		$list_names = array();
+		if ($uid > 0) {
+			foreach ($this->problems->load_list_names($uid) as $__ln)
+				$list_names[] = $__ln['list_name'];
+		}
 		
 		if (isset($status_result)) {
 			foreach ($status_result as $row)
@@ -454,7 +460,9 @@ class Main extends MY_Controller {
 			'keyword' => $keyword,
 			'filter' => $filter,
 			'spliter' => $spliter,
-			'count' => $count
+			'count' => $count,
+			'list_name' => $list_name,
+			'list_names' => $list_names
 		));
 	}
 

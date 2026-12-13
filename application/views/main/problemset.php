@@ -99,6 +99,23 @@
 	<?php if ($__li): ?><div class="btn-group" style="margin-bottom:8px;margin-left:8px">
 		<button type="button" class="btn btn-mini" id="oj_star_filter_btn" onclick="oj_filter_star(this)">只看我收藏</button>
 	</div><?php endif; ?>
+	<?php if ($__li): ?>
+	<div class="btn-group" style="margin-bottom:8px;margin-left:8px">
+		<select id="oj_list_sel" class="input-mini" onchange="oj_pick_list(this)" title="按题单筛选">
+			<option value="">全部题单</option>
+			<?php
+				$__cur_list = trim((string)(isset($list_name) ? $list_name : ''));
+				$__in_list = false;
+				foreach ($list_names as $__ln) {
+					if ($__ln === $__cur_list) $__in_list = true;
+			?>
+			<option value="<?=html_escape($__ln)?>" <?=$__ln===$__cur_list?'selected':''?>><?=html_escape($__ln)?></option>
+			<?php } if ($__cur_list !== '' && !$__in_list): ?>
+			<option value="<?=html_escape($__cur_list)?>" selected>当前：<?=html_escape($__cur_list)?></option>
+			<?php endif; ?>
+		</select>
+	</div>
+	<?php endif; ?>
 <script>
 function oj_filter_star(btn){
 	var on = $(btn).toggleClass('btn-warning').hasClass('btn-warning');
@@ -108,6 +125,19 @@ function oj_filter_star(btn){
 		var filled = star.hasClass('icon-star') && !star.hasClass('icon-white');
 		$(this).toggle(!on || filled);
 	});
+}
+function oj_pick_list(sel){
+	var q = {};
+	var hash = window.location.hash.split('?');
+	if (hash.length > 1 && hash[1]) {
+		hash[1].split('&').forEach(function(p){
+			if (!p) return;
+			var kv = p.split('=');
+			q[decodeURIComponent(kv[0] || '')] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+		});
+	}
+	if (sel.value) q['list_name'] = sel.value; else delete q['list_name'];
+	load_page('main/problemset' + ($.isEmptyObject(q) ? '' : '?' + $.param(q)));
 }
 </script>
 	<div id="div_goto_pid" class="control-group input-prepend input-append">
