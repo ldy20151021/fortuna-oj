@@ -13,7 +13,7 @@
 			<tbody>
 			<?php foreach ($rows as $r): $__lv = oj_level((int)$r->solvedCount); ?>
 			<tr>
-				<td><a href="#community/profile/<?=(int)$r->uid?>" onclick="return load_page('community/profile/<?=(int)$r->uid?>')"><?=html_escape($r->name)?></a></td>
+				<td><span class="oj-online-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:<?=!empty($r->online)?'#2f9f6f':'#bbb'?>;margin-right:5px" title="<?=!empty($r->online)?'近 10 分钟内活跃':'离线'?>"></span><a href="#community/profile/<?=(int)$r->uid?>" onclick="return load_page('community/profile/<?=(int)$r->uid?>')"><?=html_escape($r->name)?></a></td>
 				<td><span class="label" style="background:<?=$__lv['color']?>">Lv.<?=$__lv['lv']?> <?=$__lv['name']?></span></td>
 				<td><?=(int)$r->solvedCount?></td>
 				<td class="muted"><?=!empty($r->description) ? html_escape(mb_substr((string)$r->description, 0, 40)) : '<span class="muted">—</span>'?></td>

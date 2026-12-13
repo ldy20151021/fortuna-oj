@@ -307,7 +307,8 @@ class Community extends MY_Controller {
 		if (!$this->_need_login()) return;
 		$me = (int)$this->_uid();
 		$rows = $this->db->query(
-			'SELECT u.uid, u.name, u.solvedCount, u.description
+			'SELECT u.uid, u.name, u.solvedCount, u.description,
+			        (SELECT 1 FROM Chat c WHERE c.uid = u.uid AND c.postTime >= DATE_SUB(NOW(), INTERVAL 10 MINUTE) LIMIT 1) AS online
 			 FROM Follow f1
 			 JOIN Follow f2 ON f2.follower = f1.followee AND f2.followee = f1.follower
 			 JOIN User u ON u.uid = f1.followee
