@@ -1,7 +1,7 @@
 <div class="row-fluid"><div class="span12">
 	<div class="well" style="padding:10px 14px">
 		<h4 style="margin:0">关注动态 <span class="muted" style="font-size:12px">共 <?= (int)$total ?> 条 · 关注 <?= (int)$followed ?> 人</span></h4>
-		<p class="muted" style="margin:6px 0 0">这里汇总你关注的同学最近的通过提交、题解和讨论帖。</p>
+		<p class="muted" style="margin:6px 0 0">这里汇总你关注的同学最近的通过提交、题解、讨论帖和比赛动态。</p>
 	</div>
 
 	<div class="well" style="padding:10px 14px">
@@ -33,6 +33,16 @@
 					<span class="label" style="background:<?=$__lv['color']?>;font-size:10px;margin-left:3px">Lv.<?=$__lv['lv']?></span>
 					<?php endif; ?>
 					发表了 <a href="#community/thread/<?=(int)$f->idPost?>" onclick="return load_page('community/thread/<?=(int)$f->idPost?>')"><?=html_escape($f->title)?></a>
+				<?php elseif ($f->kind == 'contest'): ?>
+					<span class="label label-warning">比赛</span>
+					<?php if ((int)$f->uid > 0): ?>
+					<a href="#community/profile/<?=(int)$f->uid?>" onclick="return load_page('community/profile/<?=(int)$f->uid?>')"><?=html_escape($f->uname ? $f->uname : ('uid'.$f->uid))?></a>
+					<span class="label" style="background:<?=$__lv['color']?>;font-size:10px;margin-left:3px">Lv.<?=$__lv['lv']?></span>
+					<?php endif; ?>
+					参加了 <a href="#contest/home/<?=(int)$f->idPost?>" onclick="return load_page('contest/home/<?=(int)$f->idPost?>')"><?=html_escape($f->title)?></a>
+					<?php if ((int)(isset($f->extra) ? $f->extra : 0) > 0): ?>
+						<span class="muted">（通过 <?= (int)$f->extra ?> 题）</span>
+					<?php endif; ?>
 				<?php endif; ?>
 				<span class="muted" style="float:right;font-size:12px"><?=html_escape($f->time)?></span>
 			</li>

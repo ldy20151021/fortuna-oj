@@ -362,6 +362,19 @@ class Community extends MY_Controller {
 				 WHERE b.replyTo = 0 AND (b.pid IS NULL OR b.pid = 0) AND b.uid IN ($in) ORDER BY b.idPost DESC LIMIT 30", $ids)->result() as $r)
 				$rows[] = (object)array('kind' => 'topic', 'time' => $r->postTime, 'uid' => (int)$r->uid,
 					'uname' => $r->name, 'pid' => 0, 'title' => $r->title, 'solved' => (int)$r->solvedCount, 'idPost' => (int)$r->idPost);
+			foreach ($this->db->query(
+				"SELECT c.cid, c.title, s.uid, u.name, u.solvedCount,
+				        MAX(s.submitTime) AS lastTime,
+				        COUNT(DISTINCT CASE WHEN s.status = 0 THEN s.pid END) AS contestSolved
+				 FROM Submission s JOIN Contest c ON c.cid = s.cid
+				 LEFT JOIN User u ON u.uid = s.uid
+				 WHERE s.cid IS NOT NULL AND c.isShowed = 1 AND COALESCE(c.private, 0) = 0
+				   AND s.uid IN ($in)
+				 GROUP BY c.cid, c.title, s.uid, u.uid, u.name, u.solvedCount
+				 ORDER BY lastTime DESC LIMIT 30", $ids)->result() as $r)
+				$rows[] = (object)array('kind' => 'contest', 'time' => $r->lastTime, 'uid' => (int)$r->uid,
+					'uname' => $r->name, 'pid' => 0, 'title' => $r->title, 'solved' => (int)$r->solvedCount,
+					'idPost' => (int)$r->cid, 'extra' => (int)$r->contestSolved);
 			usort($rows, function($a, $b){ return strtotime($b->time) - strtotime($a->time); });
 		}
 		$total = count($rows);
