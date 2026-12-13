@@ -19,10 +19,18 @@
 
 static std::string g_distro = "Ubuntu-22.04";
 
+#ifdef _WIN32
+/* 控制台切到 UTF-8，保证中文提示不乱码（等价 chcp 65001） */
+static void init_console(){
+	SetConsoleOutputCP(65001);
+	SetConsoleCP(65001);
+}
+#endif
+
 /* 拼装一条 systemctl 命令（Windows 下经 wsl 调用） */
 static std::string svc_cmd(const std::string& action, const std::string& svc){
 #ifdef _WIN32
-	return "wsl -d " + g_distro + " -- systemctl " + action + " " + svc;
+	return "wsl -d \"" + g_distro + "\" -- systemctl " + action + " " + svc;
 #else
 	return "systemctl " + action + " " + svc;
 #endif
@@ -43,7 +51,7 @@ static void sleep_one(){
 
 static bool site_ready(){
 #ifdef _WIN32
-	std::string cmd = "wsl -d " + g_distro + " -- bash -c \"curl -fsS -m 2 -o /dev/null http://127.0.0.1/\"";
+	std::string cmd = "wsl -d \"" + g_distro + "\" -- bash -c \"curl -fsS -m 2 -o /dev/null http://127.0.0.1/\"";
 #else
 	std::string cmd = "curl -fsS -m 2 -o /dev/null http://127.0.0.1/";
 #endif
@@ -60,6 +68,9 @@ static void open_browser(){
 }
 
 int main(int argc, char** argv){
+#ifdef _WIN32
+	init_console();
+#endif
 	if (argc > 1) g_distro = argv[1];
 
 	printf("============================================\n");

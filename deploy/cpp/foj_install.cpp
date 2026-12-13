@@ -22,11 +22,18 @@
 static std::string g_distro = "Ubuntu-22.04";
 
 #ifdef _WIN32
+/* 控制台切到 UTF-8，保证中文提示不乱码（等价 chcp 65001） */
+static void init_console(){
+	SetConsoleOutputCP(65001);
+	SetConsoleCP(65001);
+}
+
 /* 取当前 exe 所在目录 */
 static std::string exe_dir(){
 	char buf[MAX_PATH];
-	GetModuleFileNameA(NULL, buf, MAX_PATH);
-	std::string p(buf);
+	DWORD n = GetModuleFileNameA(NULL, buf, MAX_PATH);
+	if (n == 0) return std::string(".");
+	std::string p(buf, n);
 	size_t slash = p.find_last_of("\\/");
 	return slash == std::string::npos ? std::string(".") : p.substr(0, slash);
 }
@@ -37,7 +44,7 @@ static std::string win_to_wsl(const std::string& win){
 		char c = win[i];
 		if (c == ':' && i == 1){
 			out += "/mnt/";
-			out += (char)tolower(win[0]);
+			out += (char)tolower((unsigned char)win[0]);
 		} else if (c == '\\'){
 			out += '/';
 		} else {
@@ -54,6 +61,9 @@ static int run(const std::string& cmd){
 }
 
 int main(int argc, char** argv){
+#ifdef _WIN32
+	init_console();
+#endif
 	if (argc > 1) g_distro = argv[1];
 
 	printf("============================================\n");
@@ -66,7 +76,7 @@ int main(int argc, char** argv){
 	std::string wdir = win_to_wsl(dir);
 	printf("安装包目录：%s\n", dir.c_str());
 	printf("WSL 发行版：%s\n\n", g_distro.c_str());
-	cmd = "wsl -d " + g_distro + " -- bash -c \"cd '" + wdir + "' && bash install.sh\"";
+	cmd = "wsl -d \"" + g_distro + "\" -- bash -c \"cd '" + wdir + "' && bash install.sh\"";
 #else
 	printf("Linux 环境：直接调用同目录 install.sh\n\n");
 	cmd = "bash install.sh";

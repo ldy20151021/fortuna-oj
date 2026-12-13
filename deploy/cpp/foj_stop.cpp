@@ -17,9 +17,17 @@
 
 static std::string g_distro = "Ubuntu-22.04";
 
+#ifdef _WIN32
+/* 控制台切到 UTF-8，保证中文提示不乱码（等价 chcp 65001） */
+static void init_console(){
+	SetConsoleOutputCP(65001);
+	SetConsoleCP(65001);
+}
+#endif
+
 static std::string svc_cmd(const std::string& action, const std::string& svc){
 #ifdef _WIN32
-	return "wsl -d " + g_distro + " -- systemctl " + action + " " + svc;
+	return "wsl -d \"" + g_distro + "\" -- systemctl " + action + " " + svc;
 #else
 	return "systemctl " + action + " " + svc;
 #endif
@@ -31,6 +39,9 @@ static int run(const std::string& cmd){
 }
 
 int main(int argc, char** argv){
+#ifdef _WIN32
+	init_console();
+#endif
 	if (argc > 1) g_distro = argv[1];
 
 	printf("============================================\n");
