@@ -332,12 +332,14 @@ class Community extends MY_Controller {
 		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers));
 	}
 
-	/* 关注动态：聚合我关注用户的最近 AC 提交、题解与讨论帖（#210/#211/#212） */
-	public function feed($page = 1){
+	/* 关注动态：聚合我关注用户的最近 AC 提交、题解、讨论帖与比赛事件（#210/#211/#212/#215/#216） */
+	public function feed($page = 1, $type = ''){
 		if (!$this->_need_login()) return;
 		$me = (int)$this->_uid();
 		$page = max(1, (int)$page);
 		$per = 20;
+		$__typeAllowed = array('', 'ac', 'solution', 'topic', 'contest');
+		$type = in_array($type, $__typeAllowed, true) ? $type : '';
 		$followees = $this->db->query('SELECT followee AS uid FROM Follow WHERE follower = ?', array($me))->result();
 		$ids = array();
 		foreach ($followees as $f) $ids[] = (int)$f->uid;
@@ -378,10 +380,14 @@ class Community extends MY_Controller {
 			usort($rows, function($a, $b){ return strtotime($b->time) - strtotime($a->time); });
 		}
 		$total = count($rows);
+		if ($type !== ''){
+			$rows = array_values(array_filter($rows, function($r) use ($type){ return $r->kind === $type; }));
+			$total = count($rows);
+		}
 		$pages = max(1, (int)ceil($total / $per));
 		if ($page > $pages) $page = $pages;
 		$rows = array_slice($rows, ($page - 1) * $per, $per);
-		$this->load->view('community/feed', array('rows' => $rows, 'total' => $total, 'followed' => count($ids), 'page' => $page, 'per' => $per, 'pages' => $pages));
+		$this->load->view('community/feed', array('rows' => $rows, 'total' => $total, 'followed' => count($ids), 'page' => $page, 'per' => $per, 'pages' => $pages, 'type' => $type));
 	}
 
 	/* ---------------- 好友分组（#207） ---------------- */
