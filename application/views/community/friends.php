@@ -15,9 +15,10 @@
 		<?php if (!empty($groups)): ?>
 		<div id="oj_group_chips" style="margin:6px 0">
 			<span class="muted" style="font-size:12px">筛选：</span>
-			<a class="btn btn-mini group-chip active" data-gid="0" onclick="friend_filter(this)">全部</a>
+		<?php $__ag = isset($active_gid) ? (int)$active_gid : 0; ?>
+		<a class="btn btn-mini group-chip <?= $__ag === 0 ? 'active' : '' ?>" data-gid="0" href="#community/friends/0" onclick="return load_page('community/friends/0')">全部</a>
 			<?php foreach ($groups as $g): $__gm = isset($group_members[(int)$g->fid]) ? $group_members[(int)$g->fid] : array(); ?>
-			<a class="btn btn-mini group-chip" data-gid="<?= (int)$g->fid ?>" onclick="friend_filter(this)"><?=html_escape($g->name)?> <span class="muted">(<?=count($__gm)?>)</span></a>
+			<a class="btn btn-mini group-chip <?= $__ag === (int)$g->fid ? 'active' : '' ?>" data-gid="<?= (int)$g->fid ?>" href="#community/friends/<?=(int)$g->fid?>" onclick="return load_page('community/friends/<?=(int)$g->fid?>')"><?=html_escape($g->name)?> <span class="muted">(<?=count($__gm)?>)</span></a>
 			<?php endforeach; ?>
 		</div>
 		<div style="margin-top:4px">
@@ -56,15 +57,17 @@
 </div></div>
 
 <script>
+var OJ_GID = <?=$__ag?>;
+
 function friend_group_create(){
 	var name = $('#oj_gname').val().trim();
 	if (!name){ alert('请输入分组名称'); return; }
-	$.post('index.php/community/friend_group_create', {name: name}, function(){ load_page('community/friends'); });
+	$.post('index.php/community/friend_group_create', {name: name}, function(){ load_page('community/friends/' + OJ_GID); });
 }
 
 function friend_group_del(fid){
 	if (!confirm('确定删除该分组？好友不会被删除，只是移出该分组。')) return;
-	$.post('index.php/community/friend_group_delete/' + fid, {}, function(){ load_page('community/friends'); });
+	$.post('index.php/community/friend_group_delete/' + fid, {}, function(){ load_page('community/friends/' + OJ_GID); });
 }
 
 function friend_group_rename(fid, el){
@@ -75,7 +78,7 @@ function friend_group_rename(fid, el){
 	if (!name){ alert('名称不能为空'); return; }
 	$.post('index.php/community/friend_group_rename/' + fid, {name: name}, function(r){
 		try { var o = JSON.parse(r); if (o && o.ok === 0){ alert(o.msg || '操作失败'); return; } } catch(e) {}
-		load_page('community/friends');
+		load_page('community/friends/' + OJ_GID);
 	});
 }
 
@@ -84,7 +87,7 @@ function friend_group_toggle(fid, member, el){
 	var ep = inGroup ? 'friend_group_member_remove' : 'friend_group_member_add';
 	$.post('index.php/community/' + ep + '/' + fid, {member: member}, function(r){
 		try { var o = JSON.parse(r); if (o && o.ok === 0){ alert(o.msg || '操作失败'); return; } } catch(e) {}
-		load_page('community/friends');
+		load_page('community/friends/' + OJ_GID);
 	});
 }
 

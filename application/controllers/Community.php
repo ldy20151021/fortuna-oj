@@ -301,11 +301,12 @@ class Community extends MY_Controller {
 		echo json_encode(array('ok' => 1, 'following' => $following));
 	}
 
-	/* 我的好友：双向互相关注的用户，由现有 Follow 派生，不单独建表 */
-	public function friends()
+	/* 我的好友：双向互相关注的用户，由现有 Follow 派生，不单独建表；$gid>0 时按好友分组过滤（#218） */
+	public function friends($gid = 0)
 	{
 		if (!$this->_need_login()) return;
 		$me = (int)$this->_uid();
+		$gid = max(0, (int)$gid);
 		$rows = $this->db->query(
 			'SELECT u.uid, u.name, u.solvedCount, u.description,
 			        (SELECT 1 FROM Chat c WHERE c.uid = u.uid AND c.postTime >= DATE_SUB(NOW(), INTERVAL 10 MINUTE) LIMIT 1) AS online
@@ -329,7 +330,13 @@ class Community extends MY_Controller {
 		foreach ($rows as $__r)
 			$__r->group_ids = isset($friendGroups[(int)$__r->uid]) ? $friendGroups[(int)$__r->uid] : array();
 
-		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers));
+		if ($gid > 0){
+			$rows = array_values(array_filter($rows, function($__r) use ($gid){
+				return in_array($gid, array_map('intval', (array)$__r->group_ids), true);
+			}));
+		}
+
+		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows), 'groups' => $groups, 'group_members' => $groupMembers, 'active_gid' => $gid));
 	}
 
 	/* 关注动态：聚合我关注用户的最近 AC 提交、题解、讨论帖与比赛事件（#210/#211/#212/#215/#216/#217） */
