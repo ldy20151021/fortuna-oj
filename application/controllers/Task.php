@@ -63,7 +63,7 @@ class Task extends MY_Controller {
 		}
 		
 		$data = null;
-		try { 	
+		try {	
 			$data = $this->problems->load_problem($pid);
 		} catch (MyException $e) {
 			$this->load->view('error', array('message'=>$e->getMessage()));

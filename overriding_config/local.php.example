@@ -17,7 +17,7 @@ $assign_to_config['sess_cookie_name']          = 'foj_ci_session';
 $assign_to_config['cookie_path']               = '/';
 
 $assign_to_config['sess_driver']               = 'files';
-$assign_to_config['sess_save_path']             = '/var/lib/php/sessions';
+$assign_to_config['sess_save_path']            = '/var/lib/php/sessions';
 $assign_to_config['sess_expiration']            = 86400;
 
 $assign_to_config['data_path']                  = '/var/www/fortuna-oj-data/data/';

@@ -89,7 +89,7 @@ class Users extends MY_Controller {
 					return;
 				}
 				$this->user->save_password($this->user->uid(),
-											$this->user->hash_password($raw['new_password']));
+										$this->user->hash_password($raw['new_password']));
 			}
 
 			$this->load->view('success');
@@ -137,4 +137,4 @@ class Users extends MY_Controller {
 		$this->user->save_avatar($uid, $this->images->genThumbnail($target_file));
 	}
 
-}
+} 

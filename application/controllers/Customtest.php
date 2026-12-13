@@ -131,7 +131,7 @@ class Customtest extends MY_Controller {
 				$judge = popen("cd $path; uoj_run -T 10000 -M 1048576 -S 1048576 -i data.in -o data.out Main","r");
 				fscanf($judge,"%d%d%d%d",$status,$time,$memory,$retcode);
 				pclose($judge);
-
+	
 				if (file_exists("$path/data.out"))
 					$output = file_get_contents("$path/data.out");
 				else

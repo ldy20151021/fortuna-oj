@@ -146,10 +146,10 @@ class MY_Pagination extends CI_Pagination
 		if ($this->use_page_numbers)
 		{
 			if ($this->cur_page > $num_pages)
-				{
-					$this->cur_page = $num_pages;
-				}
+			{
+				$this->cur_page = $num_pages;
 			}
+		}
 		elseif ($this->cur_page > $this->total_rows)
 		{
 			$this->cur_page = ($num_pages - 1) * $this->per_page;
@@ -251,7 +251,7 @@ class MY_Pagination extends CI_Pagination
 		// Render the "Last" link
 		if ($this->last_link !== FALSE && ($this->cur_page + $this->num_links + ! $this->num_links) < $num_pages)
 		{
-			$i = ($this->use_page_numbers) ? $num_pages : ($this->num_pages * $this->per_page) - $this->per_page;
+			$i = ($this->use_page_numbers) ? $num_pages : ($num_pages * $this->per_page) - $this->per_page;
 
 			$attributes = sprintf('%s %s="%d"', $this->_attributes, $this->data_page_attr, $num_pages);
 
@@ -261,7 +261,7 @@ class MY_Pagination extends CI_Pagination
 
 		// Kill double slashes. Note: Sometimes we can end up with a double slash
 		// in the penultimate link so we'll kill all double slashes.
-		$output = preg_replace('#([^:"])//#+#', '\\1/', $output);
+		$output = preg_replace('#([^:"])//+#', '\\1/', $output);
 
 		// Add the wrapper HTML if exists
 		return $this->full_tag_open.$output.$this->full_tag_close;

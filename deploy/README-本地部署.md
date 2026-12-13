@@ -1,4 +1,4 @@
-# 本地一键部署包说明
+# 土豆思维在线评测平台 · 本地一键部署包
 
 ## 这是什么
 一套跑在本机 WSL2（Ubuntu-22.04）上的在线评测系统（OJ），自带题库与评测数据，
@@ -23,7 +23,7 @@
 ## 打包当前实例（在 WSL 里执行）
 在 WSL 终端运行：
 ```bash
-bash deploy/打包OJ.sh
+bash /mnt/c/Users/华为/DoubaoWork/chats/2026-12-06/new-chat/fortuna-oj/deploy/打包OJ.sh
 ```
 会在 `deploy/dist/` 生成：
 - `oj.sql`：数据库全量导出（题库、用户、提交、讨论等）

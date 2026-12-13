@@ -260,7 +260,7 @@ $config['encryption_key'] = 'foobar'; // in overriding_config/secret.php
 |
 |	Whether to match the user's IP address when reading the session data.
 |
-| WARNING: If you're using the database driver, don't forget to update
+|	WARNING: If you're using the database driver, don't forget to update
 |	         your session table's PRIMARY KEY when changing this setting.
 |
 | 'sess_time_to_update'
@@ -277,7 +277,7 @@ $config['encryption_key'] = 'foobar'; // in overriding_config/secret.php
 | except for 'cookie_prefix' and 'cookie_httponly', which are ignored here.
 |
 */
-$config['sess_driver']			= 'redis';
+$config['sess_driver']				= 'redis';
 $config['sess_cookie_name']			= 'foj_ci_session'; // in overriding_config/local.php
 $config['sess_expiration']			= 3600;
 $config['sess_save_path']			= 'unix:///var/run/redis/redis.sock'; // set permission to 0770 and add user 'www-data' to group 'redis'
@@ -318,7 +318,6 @@ $config['global_xss_filtering'] = FALSE;
 |--------------------------------------------------------------------------
 | Enables a CSRF cookie token to be set. When set to TRUE, token will be
 | checked on a submitted form. If you are accepting user data, it is strongly
-|
 | recommended CSRF protection be enabled.
 |
 | 'csrf_token_name' = The token name

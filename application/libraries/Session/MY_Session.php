@@ -46,3 +46,4 @@ class MY_Session extends CI_Session
 		return parent::has_userdata($key);
 	}
 }
+

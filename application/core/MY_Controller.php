@@ -23,7 +23,7 @@ class MY_Controller extends CI_Controller {
 		$host = strtolower((string) parse_url($origin, PHP_URL_HOST));
 		if ($host === '') return;
 
-		$allowed = array('localhost', '127.0.0.1', '[::1]');
+		$allowed = array('localhost', 'localhost', '127.0.0.1', '[::1]');
 		if (! in_array($host, $allowed, TRUE)) {
 			header('HTTP/1.1 403 Forbidden');
 			exit('Cross-origin request rejected.');
