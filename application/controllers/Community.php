@@ -301,6 +301,21 @@ class Community extends MY_Controller {
 		echo json_encode(array('ok' => 1, 'following' => $following));
 	}
 
+	/* 我的好友：双向互相关注的用户，由现有 Follow 派生，不单独建表 */
+	public function friends()
+	{
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid();
+		$rows = $this->db->query(
+			'SELECT u.uid, u.name, u.solvedCount, u.description
+			 FROM Follow f1
+			 JOIN Follow f2 ON f2.follower = f1.followee AND f2.followee = f1.follower
+			 JOIN User u ON u.uid = f1.followee
+			 WHERE f1.follower = ?
+			 ORDER BY u.solvedCount DESC, u.uid ASC LIMIT 100', array($me))->result();
+		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows)));
+	}
+
 
 	/* ---------------- 全站搜索 ---------------- */
 

@@ -33,7 +33,7 @@
 						<?php if (!empty($user->School)): ?>学校：<?=html_escape($user->School)?> · <?php endif; ?>
 						<?php if (!empty($user->registrationTime)): ?>注册于 <?=html_escape($user->registrationTime)?><?php endif; ?>
 					</p>
-					<p class="muted" style="margin:4px 0 0;font-size:12px">关注 <?= (int)$followee_total ?> · 粉丝 <?= (int)$follower_total ?></p>
+					<p class="muted" style="margin:4px 0 0;font-size:12px">关注 <?= (int)$followee_total ?> · 粉丝 <?= (int)$follower_total ?><?php if (!empty($is_self)): ?> · <a href="#community/friends" onclick="return load_page('community/friends')">我的好友</a><?php endif; ?></p>
 					<?php if (!empty($user->description)): ?>
 					<p style="margin:6px 0 0"><?=nl2br(html_escape($user->description))?></p>
 					<?php elseif (!empty($is_self)): ?>
