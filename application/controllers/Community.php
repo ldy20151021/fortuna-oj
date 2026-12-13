@@ -228,6 +228,12 @@ class Community extends MY_Controller {
 			 WHERE f.followee = ? ORDER BY f.createTime DESC LIMIT 30', array($uid))->result();
 		$followeeTotal = (int)$this->db->query('SELECT COUNT(*) AS c FROM Follow WHERE follower = ?', array($uid))->row()->c;
 		$followerTotal = (int)$this->db->query('SELECT COUNT(*) AS c FROM Follow WHERE followee = ?', array($uid))->row()->c;
+		$__followeeIds = array();
+		foreach ($followees as $__fe) $__followeeIds[(int)$__fe->uid] = 1;
+		$__followerIds = array();
+		foreach ($followers as $__fr) $__followerIds[(int)$__fr->uid] = 1;
+		foreach ($followees as $__fe) $__fe->is_friend = isset($__followerIds[(int)$__fe->uid]);
+		foreach ($followers as $__fr) $__fr->is_friend = isset($__followeeIds[(int)$__fr->uid]);
 
 		$likedPosts = $this->db->query(
 			'SELECT b.idPost, b.title, b.postTime FROM BoardLike l JOIN Board b ON b.idPost = l.idPost

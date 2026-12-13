@@ -101,14 +101,14 @@
 				<?php if (!empty($followees)): ?>
 				<span class="muted" style="font-size:12px">关注（共 <?= (int)$followee_total ?>）：</span>
 				<?php foreach ($followees as $f): ?>
-					<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a>
+					<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a><?php if (!empty($f->is_friend)): ?><span class="label label-success" style="margin:2px 4px 2px 0;font-size:10px">好友</span><?php endif; ?>
 				<?php endforeach; ?>
 				<?php endif; ?>
 				<?php if (!empty($followers)): ?>
 				<div style="margin-top:4px">
 					<span class="muted" style="font-size:12px">粉丝（共 <?= (int)$follower_total ?>）：</span>
 					<?php foreach ($followers as $f): ?>
-						<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a>
+						<a class="label" style="margin:2px 4px 2px 0" href="#community/profile/<?=$f->uid?>" onclick="return load_page('community/profile/<?=$f->uid?>')"><?=html_escape($f->name)?></a><?php if (!empty($f->is_friend)): ?><span class="label label-success" style="margin:2px 4px 2px 0;font-size:10px">好友</span><?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 				<?php endif; ?>
