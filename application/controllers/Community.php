@@ -317,6 +317,64 @@ class Community extends MY_Controller {
 		$this->load->view('community/friends', array('rows' => $rows, 'total' => count($rows)));
 	}
 
+	/* ---------------- 好友分组（#207） ---------------- */
+
+	public function friend_groups(){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid();
+		$rows = $this->db->query(
+			'SELECT g.fid, g.name, g.createTime, COUNT(m.member) AS members
+			 FROM FriendGroup g LEFT JOIN FriendGroupMember m ON m.fid = g.fid
+			 WHERE g.owner = ? GROUP BY g.fid, g.name, g.createTime ORDER BY g.fid ASC', array($me))->result();
+		header('Content-Type: application/json; charset=utf-8');
+		echo json_encode(array('ok' => 1, 'groups' => $rows));
+	}
+
+	public function friend_group_create(){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid();
+		$name = trim((string)$this->input->post('name', TRUE));
+		if ($name === ''){ echo json_encode(array('ok' => 0, 'msg' => '分组名称不能为空')); return; }
+		if (mb_strlen($name) > 32) $name = mb_substr($name, 0, 32);
+		$n = (int)$this->db->query('SELECT COUNT(*) AS c FROM FriendGroup WHERE owner = ?', array($me))->row()->c;
+		if ($n >= 10){ echo json_encode(array('ok' => 0, 'msg' => '最多创建 10 个分组')); return; }
+		$this->db->query('INSERT INTO FriendGroup (owner, name, createTime) VALUES (?, ?, NOW())', array($me, $name));
+		echo json_encode(array('ok' => 1, 'fid' => (int)$this->db->insert_id(), 'name' => $name));
+	}
+
+	public function friend_group_delete($fid = 0){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid(); $fid = (int)$fid;
+		$row = $this->db->query('SELECT fid FROM FriendGroup WHERE fid = ? AND owner = ?', array($fid, $me))->row();
+		if (!$row){ echo json_encode(array('ok' => 0, 'msg' => '分组不存在')); return; }
+		$this->db->query('DELETE FROM FriendGroupMember WHERE fid = ?', array($fid));
+		$this->db->query('DELETE FROM FriendGroup WHERE fid = ?', array($fid));
+		echo json_encode(array('ok' => 1));
+	}
+
+	public function friend_group_member_add($fid = 0){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid(); $fid = (int)$fid; $member = (int)$this->input->post('member', TRUE);
+		if ($member <= 0){ echo json_encode(array('ok' => 0, 'msg' => '参数错误')); return; }
+		$grp = $this->db->query('SELECT fid FROM FriendGroup WHERE fid = ? AND owner = ?', array($fid, $me))->row();
+		if (!$grp){ echo json_encode(array('ok' => 0, 'msg' => '分组不存在')); return; }
+		$u = $this->db->query('SELECT uid FROM User WHERE uid = ?', array($member))->row();
+		if (!$u){ echo json_encode(array('ok' => 0, 'msg' => '用户不存在')); return; }
+		$followed = $this->db->query('SELECT 1 FROM Follow WHERE follower = ? AND followee = ?', array($me, $member))->row();
+		if (!$followed){ echo json_encode(array('ok' => 0, 'msg' => '只能添加已关注的用户')); return; }
+		$this->db->query('INSERT IGNORE INTO FriendGroupMember (fid, member, createTime) VALUES (?, ?, NOW())', array($fid, $member));
+		echo json_encode(array('ok' => 1));
+	}
+
+	public function friend_group_member_remove($fid = 0){
+		if (!$this->_need_login()) return;
+		$me = (int)$this->_uid(); $fid = (int)$fid; $member = (int)$this->input->post('member', TRUE);
+		$grp = $this->db->query('SELECT fid FROM FriendGroup WHERE fid = ? AND owner = ?', array($fid, $me))->row();
+		if (!$grp){ echo json_encode(array('ok' => 0, 'msg' => '分组不存在')); return; }
+		$this->db->query('DELETE FROM FriendGroupMember WHERE fid = ? AND member = ?', array($fid, $member));
+		echo json_encode(array('ok' => 1));
+	}
+
 
 	/* ---------------- 全站搜索 ---------------- */
 
